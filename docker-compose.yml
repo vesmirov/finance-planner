@@ -1,6 +1,6 @@
 services:
   web:
-    build: ../finance-web
+    build: ./web
     depends_on:
       api:
         condition: service_healthy
@@ -9,7 +9,7 @@ services:
     restart: unless-stopped
 
   api:
-    build: .
+    build: ./api
     environment:
       FINANCE_RATES_REFRESH: ${FINANCE_RATES_REFRESH:-5m}
     volumes:
