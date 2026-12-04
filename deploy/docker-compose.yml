@@ -1,0 +1,44 @@
+name: finance
+
+services:
+  api:
+    image: ghcr.io/vesmirov/finance-planner-api:v0.2.1
+    restart: unless-stopped
+    environment:
+      FINANCE_RATES_REFRESH: ${FINANCE_RATES_REFRESH:-5m}
+      GOGC: "20"
+    volumes:
+      - ${FINANCE_DATA:-./data}:/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 64m
+    memswap_limit: 64m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    image: ghcr.io/vesmirov/finance-planner-web:v0.2.1
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FINANCE_PORT:-8090}:8080"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 32m
+    memswap_limit: 32m
